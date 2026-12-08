@@ -1,17 +1,33 @@
 { pkgs, lib, username, ... }:
 
 {
-  # 1. Enable Flakes & Nix command
-  nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
-    auto-optimise-store = true;
-    download-buffer-size = 200000000;
-    substituters = lib.mkAfter [
-      "https://cachix.org"
-    ];
-    trusted-public-keys = lib.mkAfter [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
+  # 1. Nix Settings, Binary Caches & Parallel CPU/RAM Tuning
+  nix = {
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
+    settings = {
+      experimental-features = [ "nix-command" "flakes" ];
+      auto-optimise-store = true;
+      download-buffer-size = 200000000;
+
+      # Allow wheel users (kay) to use flake nixConfig substituters without warnings
+      trusted-users = [ "root" "@wheel" ];
+
+      # Use all CPU threads per job, but cap concurrent jobs to 2 to prevent OOM on 16GB RAM
+      cores = 0;
+      max-jobs = 2;
+
+      substituters = lib.mkAfter [
+        "https://noctalia.cachix.org"
+        "https://nixos-cuda.org"
+        "https://nix-community.cachix.org"
+      ];
+      trusted-public-keys = lib.mkAfter [
+        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      ];
+    };
   };
   nixpkgs.config.allowUnfree = true;
 
@@ -33,8 +49,19 @@
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 50; # Allocates 50% of RAM as compressed zstd swap
+    memoryPercent = 30; # Allocates 50% of RAM as compressed zstd swap
+    priority = 100;
   };
+
+  # 2. Add a disk swapfile as an OOM safety net for AI models & games
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 16 * 1024; # 16 GB (adjust to 8 * 1024 if SSD space is tight)
+      priority = 10;    # Lower priority so disk is only touched when zram fills up
+    }
+  ];
+
   boot.kernel.sysctl = {
     "vm.swappiness" = 180; # Prefer fast ZRAM compression over disk swap
     "vm.page-cluster" = 0;
@@ -53,10 +80,22 @@
     };
     enableRedistributableFirmware = true;
   };
+
+  # 6. Periodically TRIM freed blocks on your ext4 SSD
   services.fstrim.enable = true;   # Automatic weekly SSD TRIM
   services.udisks2.enable = true;  # Automount USB/external drives in Luciole & Yazi
 
-  # 6. Security & Polkit (Allows GUI apps & Noctalia power actions without friction)
+  # 7. Automatically prune System + Home Manager generations to the last 2 and run GC
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 2";
+    };
+  };
+
+  # 8. Security & Polkit (Allows GUI apps & Noctalia power actions without friction)
   security = {
     rtkit.enable = true;
     polkit = {
@@ -77,7 +116,7 @@
     };
   };
 
-  # 7. Audio (PipeWire)
+  # 9. Audio (PipeWire)
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -85,7 +124,7 @@
     pulse.enable = true;
   };
 
-  # 8. Fonts (Essential for Noctalia icons, Zed, and Kitty)
+  # 10. Fonts (Essential for Noctalia icons, Zed, and Kitty)
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
     nerd-fonts.fira-code
@@ -93,7 +132,7 @@
     noto-fonts-color-emoji
   ];
 
-  # User Account
+  # 11. User Account
   users.users.${username} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "networkmanager" "video" "render" "mysql" ];
