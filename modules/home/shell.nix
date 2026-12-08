@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   # 1. Fuzzy Finder (Ctrl+R history search, Ctrl+T file search, Alt+C directory jump)
@@ -6,8 +6,8 @@
     enable = true;
     enableZshIntegration = true;
     defaultCommand = "fd --type f --hidden --follow --exclude .git";
-    fileWidgetCommand = "fd --type f --hidden --follow --exclude .git";
-    changeDirWidgetCommand = "fd --type d --hidden --follow --exclude .git";
+    fileWidget.command = "fd --type f --hidden --follow --exclude .git";
+    changeDirWidget.command = "fd --type d --hidden --follow --exclude .git";
   };
 
   # 2. Zoxide (Smart directory jumping)
@@ -16,7 +16,7 @@
     enableZshIntegration = true;
   };
 
-  # 3. Starship Prompt (Config left writable so Noctalia dynamically themes ~/.config/starship.toml)
+  # 3. Starship Prompt (Disabled in favor of Powerlevel10k)
   programs.starship = {
     enable = false;
     enableZshIntegration = false;
@@ -28,7 +28,7 @@
     enableCompletion = true;
     autosuggestion.enable = true;
 
-    #  Extra syntax highlighters
+    # Extra syntax highlighters
     syntaxHighlighting = {
       enable = true;
       highlighters = [ "main" "brackets" "pattern" "regexp" "root" "line" ];
@@ -57,7 +57,7 @@
       }
       {
         name = "powerlevel10k-config";
-        src = ./.; # Must be in the same directory as your copied p10k.zsh
+        src = ./.; # Loads p10k.zsh from modules/home/
         file = "p10k.zsh";
       }
     ];
@@ -87,8 +87,8 @@
       gs = "git status -s";
       gd = "git diff";
       gl = "git log --oneline --graph --decorate -n 15";
-      ga = "git add ."
-      gc = "git commit -m"
+      ga = "git add .";
+      gc = "git commit -m";
 
       # Local AI & GPU monitoring
       gpu = "nvidia-smi";
@@ -97,28 +97,6 @@
     };
 
     initContent = lib.mkMerge [
-
-      # Switch active Wayland compositor permanently (umbriel | hyprland | niri)
-            wm-switch() {
-              local target="$1"
-              local flake_file="$HOME/nixos-config/flake.nix"
-
-              if [[ "$target" != "umbriel" && "$target" != "hyprland" && "$target" != "niri" ]]; then
-                echo "Usage: wm-switch <umbriel|hyprland|niri>"
-                return 1
-              fi
-
-              if [[ ! -f "$flake_file" ]]; then
-                echo "Error: $flake_file not found."
-                return 1
-              fi
-
-              echo "🔄 Switching default WM to '$target' in flake.nix..."
-              sed -i "s/defaultWm = \"[^\"]*\";/defaultWm = \"$target\";/" "$flake_file"
-              git -C "$HOME/nixos-config" add flake.nix
-              nh os switch
-            }
-
       # Enable Powerlevel10k instant prompt at the very top of .zshrc
       (lib.mkBefore ''
         if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
@@ -126,7 +104,7 @@
         fi
       '')
 
-    # History substring search, and Alt+H/J/K/L keybindings, completion styles, and search function
+      # Keybindings, completion styles, search helper, and wm-switch function
       ''
         # Word & history navigation keybindings
         bindkey "\eh" backward-word
@@ -148,6 +126,27 @@
                 --delimiter : \
                 --preview 'bat --color=always {1} --highlight-line {2}' \
                 --preview-window 'up,60%,border-bottom,+{2}+3/3,~3'
+        }
+
+        # Switch active Wayland compositor permanently (umbriel | hyprland | niri)
+        wm-switch() {
+          local target="$1"
+          local flake_file="$HOME/nixos-config/flake.nix"
+
+          if [[ "$target" != "umbriel" && "$target" != "hyprland" && "$target" != "niri" ]]; then
+            echo "Usage: wm-switch <umbriel|hyprland|niri>"
+            return 1
+          fi
+
+          if [[ ! -f "$flake_file" ]]; then
+            echo "Error: $flake_file not found."
+            return 1
+          fi
+
+          echo "🔄 Switching default WM to '$target' in flake.nix..."
+          sed -i "s/defaultWm = \"[^\"]*\";/defaultWm = \"$target\";/" "$flake_file"
+          git -C "$HOME/nixos-config" add flake.nix
+          nh os switch
         }
       ''
     ];

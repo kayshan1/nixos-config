@@ -24,6 +24,7 @@
             "gtk4"
             "kitty"
             "zed"
+            "neovim"
           ] ++ lib.optional (wm == "hyprland") "hyprland"
             ++ lib.optional (wm == "niri") "niri";
           community_ids = [

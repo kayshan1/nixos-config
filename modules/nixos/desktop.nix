@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, wm, ... }:
 
 {
   imports = [
@@ -18,12 +18,12 @@
   services.displayManager.noctalia-greeter = {
     enable = true;
     settings = {
-      cursor.size = 24;
+      cursor = {
+        theme = "Bibata-Modern-Ice";
+        size = 24;
+        path = pkgs.bibata-cursors;
+      };
       keyboard.layout = "us";
-    };
-    cursorTheme = {
-      package = pkgs.bibata-cursors;
-      name = "Bibata-Modern-Ice";
     };
   };
 

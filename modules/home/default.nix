@@ -9,8 +9,10 @@
     ./fastfetch.nix
     ./terminals.nix
     ./editors.nix
+    ./neovim.nix
     ./xdg.nix
     ./yazi.nix
+    ./wm
   ];
 
   home = {

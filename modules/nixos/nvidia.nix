@@ -41,6 +41,6 @@
   # CUDA Toolkit & Monitoring for AI Agentic Coding
   environment.systemPackages = with pkgs; [
     cudaPackages.cudatoolkit
-    nvtopPackages.nvidia
+    nvtop
   ];
 }

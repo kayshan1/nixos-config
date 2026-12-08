@@ -12,11 +12,15 @@ let
       openssl
       xml
       intl
+      xdebug
     ]));
     extraConfig = ''
       memory_limit = 512M
       upload_max_filesize = 64M
       display_errors = On
+      xdebug.mode = develop,debug
+      xdebug.client_host = 127.0.0.1
+      xdebug.client_port = 9003
     '';
   };
 in
