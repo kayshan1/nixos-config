@@ -28,7 +28,7 @@ local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git", "clone", "--filter=blob:none",
-    "https://github.com", "--branch=stable", lazypath,
+    "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath,
   })
 end
 vim.opt.rtp:prepend(lazypath)
@@ -163,10 +163,14 @@ require("lazy").setup({
       dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
 
       -- PHP Xdebug Adapter (Listen on port 9003 for NEXZY backend)
+      local ok_nix, nix_paths = pcall(require, "nix-paths")
       dap.adapters.php = {
         type = "executable",
         command = "node",
-        args = { vim.fn.stdpath("data") .. "/vscode-php-debug/out/phpDebug.js" },
+        args = {
+          ok_nix and nix_paths.php_debug_adapter
+            or (vim.fn.stdpath("data") .. "/vscode-php-debug/out/phpDebug.js"),
+        },
       }
       dap.configurations.php = {
         {
@@ -183,7 +187,7 @@ require("lazy").setup({
         host = "localhost",
         port = "${port}",
         executable = {
-          command = "js-debug",
+          command = "js-debug-adapter",
           args = { "${port}" },
         },
       }

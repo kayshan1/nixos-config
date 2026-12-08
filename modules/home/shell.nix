@@ -94,6 +94,11 @@
       gpu = "nvidia-smi";
       vram = "watch -n 1 nvidia-smi";
       ai = "opencode";
+
+      # Database on-demand controls (MariaDB)
+      dbstart = "sudo systemctl start mysql && echo '✔ MariaDB started'";
+      dbstop = "sudo systemctl stop mysql && echo '🛑 MariaDB stopped'";
+      dbstatus = "systemctl status mysql --no-pager";
     };
 
     initContent = lib.mkMerge [

@@ -16,31 +16,26 @@
     modesetting.enable = true;
     powerManagement.enable = true; # Prevents sleep/suspend VRAM corruption
     powerManagement.finegrained = false;
-    # RTX 3060 Ti (Ampere) works best with open = true on modern drivers
-    open = true;
+    open = true; # Recommended for RTX 3060 Ti (Ampere)
     nvidiaSettings = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 
-  # Gaming & Wayland Environment Optimizations
-  programs.gamemode.enable = true;
-  programs.steam = {
-    enable = true;
-    gamescopeSession.enable = true;
-  };
-
+  # Wayland Environment Optimizations
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     __GL_GSYNC_ALLOWED = "1";
     __GL_VRR_ALLOWED = "1";
-    # Keep CUDA shader cache clean and fast
-    __GL_SHADER_DISK_CACHE = "1";
+    __GL_SHADER_DISK_CACHE = "1"; # Keep CUDA shader cache clean and fast
     __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+    __GL_SHADER_DISK_CACHE_SIZE = "10737418240"; # 10 GB shader cache (prevents stutter across large games)
+    PROTON_ENABLE_WAYLAND = "1"; # Native Wayland windowing for newer Proton builds (lower latency, no XWayland overhead)
+
   };
 
   # CUDA Toolkit & Monitoring for AI Agentic Coding
   environment.systemPackages = with pkgs; [
-    cudaPackages.cudatoolkit
+    #cudaPackages.cudatoolkit
     nvtop
   ];
 }

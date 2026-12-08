@@ -19,7 +19,7 @@
 
       substituters = lib.mkAfter [
         "https://noctalia.cachix.org"
-        "https://nixos-cuda.org"
+        "https://cache.nixos-cuda.org"
         "https://nix-community.cachix.org"
       ];
       trusted-public-keys = lib.mkAfter [
@@ -31,10 +31,22 @@
   };
   nixpkgs.config.allowUnfree = true;
 
-  # 2. Bootloader & AppImage Support (Run .AppImage files directly)
+  # 2. Bootloader, Zen Gaming Kernel & AppImage Support
   boot = {
-    loader.systemd-boot.enable = true;
-    loader.efi.canTouchEfiVariables = true;
+    kernelPackages = pkgs.linuxPackages_zen; # Includes NTSYNC & low-latency desktop/gaming tweaks
+    initrd.systemd.enable = true;            # Parallel stage-1 boot initialization, Faster & quieter kernel boot
+    kernelParams = [ "quiet" "udev.log_level=3" ];
+
+    loader = {
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 10; # Prevents /boot EFI partition from filling up
+      };
+      timeout = 1; # Fast 1s boot menu (hold Spacebar to open menu)
+      efi.canTouchEfiVariables = true;
+    };
+
+    # Run .AppImage files directly
     binfmt.registrations.appimage = {
       wrapInterpreterInShell = false;
       interpreter = "${pkgs.appimage-run}/bin/appimage-run";
@@ -45,15 +57,18 @@
     };
   };
 
+  # Prevent boot stalls waiting for network
+  systemd.services.NetworkManager-wait-online.enable = false;
+
   # 3. ZRAM Optimization (Ideal for local AI / LLM memory pressure)
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 30; # Allocates 50% of RAM as compressed zstd swap
+    memoryPercent = 75; # Up to 12GB compressed swap (~4GB actual RAM used when full)
     priority = 100;
   };
 
-  # 2. Add a disk swapfile as an OOM safety net for AI models & games
+  # 4. Add a disk swapfile as an OOM safety net for AI models & games
   swapDevices = [
     {
       device = "/var/lib/swapfile";
@@ -62,17 +77,27 @@
     }
   ];
 
+  # 5. Kernel tuning balanced for Zram + NVMe fallback + Gaming
   boot.kernel.sysctl = {
-    "vm.swappiness" = 180; # Prefer fast ZRAM compression over disk swap
-    "vm.page-cluster" = 0;
-    "vm.max_map_count" = 2147483642;
+    "vm.swappiness" = 110;              # Balanced for Zram + disk fallback
+    "vm.page-cluster" = 0;              # Zero read-ahead overhead for Zram
+    "vm.watermark_boost_factor" = 0;    # Prevent sudden frame drops in games
+    "vm.watermark_scale_factor" = 125;  # Smooth background memory reclamation
+    "vm.max_map_count" = 2147483642;    # Required for modern games & Proton
   };
 
-  # 4. Locale & Timezone
+  # 6. Prevent SSD thrashing freezes if memory completely maxes out
+  services.earlyoom = {
+    enable = true;
+    freeMemThreshold = 5;
+    freeSwapThreshold = 10;
+  };
+
+  # 7. Locale & Timezone
   time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # 5. Hardware, Storage & Bluetooth
+  # 8. Hardware, Storage & Bluetooth
   hardware = {
     bluetooth = {
       enable = true;
@@ -81,21 +106,11 @@
     enableRedistributableFirmware = true;
   };
 
-  # 6. Periodically TRIM freed blocks on your ext4 SSD
+  # 9. Periodically TRIM freed blocks on your ext4 SSD
   services.fstrim.enable = true;   # Automatic weekly SSD TRIM
   services.udisks2.enable = true;  # Automount USB/external drives in Luciole & Yazi
 
-  # 7. Automatically prune System + Home Manager generations to the last 2 and run GC
-  programs.nh = {
-    enable = true;
-    clean = {
-      enable = true;
-      dates = "weekly";
-      extraArgs = "--keep 2";
-    };
-  };
-
-  # 8. Security & Polkit (Allows GUI apps & Noctalia power actions without friction)
+  # 10. Security & Polkit (Allows GUI apps & Noctalia power actions without friction)
   security = {
     rtkit.enable = true;
     polkit = {
@@ -116,7 +131,7 @@
     };
   };
 
-  # 9. Audio (PipeWire)
+  # 11. Audio (PipeWire)
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -124,18 +139,19 @@
     pulse.enable = true;
   };
 
-  # 10. Fonts (Essential for Noctalia icons, Zed, and Kitty)
+  # 12. Fonts (Essential for Noctalia icons, Zed, and Kitty)
   fonts.packages = with pkgs; [
+    maple-mono.NF
     nerd-fonts.jetbrains-mono
     nerd-fonts.fira-code
     inter
     noto-fonts-color-emoji
   ];
 
-  # 11. User Account
+  # 13. User Account
   users.users.${username} = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "video" "render" "mysql" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "render" "mysql" "keyd" ]; # Add  "gamemode" later when installing steam
     shell = pkgs.zsh;
   };
   programs.zsh.enable = true;

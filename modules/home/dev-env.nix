@@ -44,7 +44,10 @@ in
 
     # Git, GitHub CLI & API/DB Tools
     gh
-    mycli
+    # Change to mycli when error nixpackage is fixed
+    (mycli.overridePythonAttrs (old: {
+      pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "pycryptodomex" ];
+    }))
     httpie
   ];
 
@@ -55,7 +58,7 @@ in
     provider.ollama = {
       npm = "@ai-sdk/openai-compatible";
       name = "Ollama (RTX 3060 Ti 8GB)";
-      options.baseURL = "http://127.0.0";
+      options.baseURL = "http://127.0.0.1:11434/v1";
       models = {
         "nexzy-qwen35" = {
           name = "Qwen 3.5 9B (16K VRAM / No-Think)";
@@ -81,8 +84,10 @@ in
     settings = {
       init.defaultBranch = "main";
       pull.rebase = true;
-      # user.name = "Your Name";
-      # user.email = "you@example.com";
+      user = {
+        name = "kayshan1";
+        email = "kayshan.k.shah@gmail.com";
+      };
     };
   };
   programs.gh.enable = true;

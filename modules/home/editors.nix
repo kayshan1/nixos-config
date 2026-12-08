@@ -16,7 +16,7 @@
     profiles.default = {
       extensions = with pkgs.vscode-extensions; [
         continue.continue
-        saoudrizwan.claude-dev # Cline
+        saoudrizwan.claude-dev # Install Cline declaratively
         bmewburn.vscode-intelephense-client
         bradlc.vscode-tailwindcss
       ];

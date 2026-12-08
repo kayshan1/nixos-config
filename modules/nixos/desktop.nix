@@ -8,6 +8,24 @@
     ./wm/${wm}.nix
   ];
 
+  # 1. Universal Super+C / Super+V / Super+X (Copy / Paste / Cut) across all WMs
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings = {
+        main = {
+          leftmeta = "layer(meta_mac)";
+        };
+        "meta_mac:M" = {
+          c = "C-c";
+          v = "C-v";
+          x = "C-x";
+        };
+      };
+    };
+  };
+
   # 2. Noctalia Shell & Recommended System Services (NetworkManager, Bluetooth, UPower)
   programs.noctalia = {
     enable = true;
@@ -35,7 +53,6 @@
   environment.systemPackages = with pkgs; [
     adw-gtk3
     glib # provides gsettings
-    wl-clipboard
     grim
     slurp
   ];

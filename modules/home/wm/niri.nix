@@ -23,7 +23,6 @@
     environment {
       LIBVA_DRIVER_NAME "nvidia"
       __GLX_VENDOR_LIBRARY_NAME "nvidia"
-      NIXOS_OZONE_WL "1"
     }
 
     binds {
@@ -32,7 +31,7 @@
       Mod+Space  { spawn "noctalia" "ipc" "call" "launcher" "toggle"; }
       Mod+Z      { spawn "zeditor"; }
       Mod+E      { spawn "luciole"; }
-      Mod+C      { spawn "code"; }
+      Mod+A      { spawn "code"; }
       Mod+W      { spawn "noctalia" "ipc" "call" "wallpaper" "toggle"; }
       Mod+S      { spawn "noctalia" "ipc" "call" "controlCenter" "toggle"; }
       Mod+Escape { spawn "noctalia" "ipc" "call" "sessionMenu" "lock"; }
@@ -41,7 +40,7 @@
       Mod+Q       { close-window; }
       Mod+F       { maximize-column; }
       Mod+Shift+F { fullscreen-window; }
-      Mod+V       { toggle-window-floating; }
+      Mod+T       { toggle-window-floating; }
       Mod+O       { toggle-overview; }
 
       // Scrolling Navigation

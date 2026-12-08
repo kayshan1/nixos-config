@@ -5,7 +5,7 @@
   nixConfig = {
     extra-substituters = [
       "https://noctalia.cachix.org"
-      "https://nixos-cuda.org"
+      "https://cache.nixos-cuda.org"
       "https://nix-community.cachix.org"
     ];
     extra-trusted-public-keys = [

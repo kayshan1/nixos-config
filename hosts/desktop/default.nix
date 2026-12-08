@@ -9,9 +9,13 @@
     ../../modules/nixos/packages.nix
     ../../modules/nixos/flatpak.nix
     ../../modules/nixos/dev-services.nix
-    #./../../modules/nixos/docker.nix
-    #./../../modules/nixos/git.nix
+    #../../modules/nixos/nexzy-dev.nix
+    #../../modules/nixos/docker.nix
+    #../../modules/nixos/gaming.nix
   ];
+
+  # Service needed fro nexzy-dev
+  #services.nexzyDev.enable = true;
 
   networking.hostName = hostname;
   system.stateVersion = "26.11"; # Keep whatever version your initial install generated

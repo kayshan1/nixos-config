@@ -14,7 +14,6 @@
       env = [
         "LIBVA_DRIVER_NAME,nvidia"
         "__GLX_VENDOR_LIBRARY_NAME,nvidia"
-        "NIXOS_OZONE_WL,1"
       ];
 
       general = {
@@ -29,13 +28,21 @@
         blur.enabled = false; # Saves VRAM on RTX 3060 Ti 8GB
       };
 
+      misc = {
+        vrr = 1; # Enables adaptive sync / G-Sync in fullscreen games
+      };
+
+      render = {
+        direct_scanout = true; # Bypasses compositor overhead for fullscreen games
+      };
+
       # Matching keybinds across all 3 WMs
       bind = [
         "$mod, Return, exec, kitty"
         "$mod, Space, exec, noctalia ipc call launcher toggle"
         "$mod, Z, exec, zeditor"
         "$mod, E, exec, luciole"
-        "$mod, C, exec, code"
+        "$mod, A, exec, code"
         "$mod, W, exec, noctalia ipc call wallpaper toggle"
         "$mod, S, exec, noctalia ipc call controlCenter toggle"
         "$mod, ESCAPE, exec, noctalia ipc call sessionMenu lock"
